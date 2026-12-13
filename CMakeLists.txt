@@ -33,4 +33,25 @@ if(BUILD_TESTING)
            "${CMAKE_CURRENT_SOURCE_DIR}/tests/invalid.fbs"
            "${CMAKE_CURRENT_BINARY_DIR}/invalid_generated.h")
   set_tests_properties(invalid_schema PROPERTIES WILL_FAIL TRUE)
+
+  set(MINI_FLATBUF_REFERENCE_FLATC "" CACHE FILEPATH "Official flatc executable for interoperability tests")
+  set(MINI_FLATBUF_REFERENCE_INCLUDE "" CACHE PATH "Official FlatBuffers include directory")
+  if(MINI_FLATBUF_REFERENCE_FLATC OR MINI_FLATBUF_REFERENCE_INCLUDE)
+    if(NOT MINI_FLATBUF_REFERENCE_FLATC OR NOT MINI_FLATBUF_REFERENCE_INCLUDE)
+      message(FATAL_ERROR "Both official flatc and include directory are required")
+    endif()
+    add_custom_command(
+      OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/reference/example_generated.h"
+      COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/reference"
+      COMMAND "${MINI_FLATBUF_REFERENCE_FLATC}" --cpp -o "${CMAKE_CURRENT_BINARY_DIR}/reference"
+              "${CMAKE_CURRENT_SOURCE_DIR}/tests/example.fbs"
+      DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tests/example.fbs" "${MINI_FLATBUF_REFERENCE_FLATC}"
+      VERBATIM)
+    add_executable(test_interop tests/test_interop.cpp
+                   "${CMAKE_CURRENT_BINARY_DIR}/reference/example_generated.h")
+    target_include_directories(test_interop PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/reference"
+                               "${MINI_FLATBUF_REFERENCE_INCLUDE}")
+    target_link_libraries(test_interop PRIVATE mini_flatbuf)
+    add_test(NAME interop COMMAND test_interop)
+  endif()
 endif()

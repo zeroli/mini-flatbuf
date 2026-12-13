@@ -15,3 +15,5 @@ ctest --test-dir build --output-on-failure
 ```powershell
 .\build\mini_flatc.exe tests\example.fbs build\example_generated.h
 ```
+
+可选的官方实现双向互操作测试见 [互操作测试](docs/05-interoperability.md)。
