@@ -1,0 +1,4 @@
+table Invalid {
+  unsupported:[string];
+}
+root_type Invalid;

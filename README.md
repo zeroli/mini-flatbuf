@@ -9,3 +9,9 @@ ctest --test-dir build --output-on-failure
 ```
 
 架构、阶段和支持范围见 [设计计划](docs/00-plan.md)。每个阶段的实现和限制见 `docs/` 中对应的文档。
+
+教学示例见 [example.fbs](tests/example.fbs) 和 [端到端测试](tests/test_generated.cpp)；支持的模式语法和限制见 [模式编译器](docs/04-schema-compiler.md)。例如：
+
+```powershell
+.\build\mini_flatc.exe tests\example.fbs build\example_generated.h
+```

@@ -1,0 +1,14 @@
+// 展示子表、字符串、标量与向量。
+table Weapon {
+  damage:short;
+}
+
+table Monster {
+  hp:int;
+  name:string;
+  scores:[ulong];
+  weapon:Weapon;
+}
+
+root_type Monster;
+file_identifier "MONS";
