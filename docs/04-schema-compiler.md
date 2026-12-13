@@ -5,3 +5,5 @@
 支持 `table`、`root_type`、可选 `file_identifier`、`//` 注释；字段支持 `byte`、`ubyte`、`short`、`ushort`、`int`、`uint`、`long`、`ulong`、`float`、`double`、`string`、表引用及这些数值类型的向量。数值默认值固定为零。根类型必须声明。字段顺序决定 vtable 中的字段编号。
 
 不支持 namespace、include、显式默认值、bool、enum、struct、union、属性、字符串或表向量、JSON、反射及官方生成器的全部语法；遇到不支持的语法应报错。生成头文件放在全局命名空间，当前同一翻译单元只支持包含一个生成头文件。测试在构建时生成并编译头文件，覆盖子表、缺省字段和错误模式。
+
+为保证生成的是合法 C++，不接受 C++ 关键字或与生成代码冲突的标识符，包括与任何表类型同名的字段及 `create`、`table_`、`builder` 字段名。

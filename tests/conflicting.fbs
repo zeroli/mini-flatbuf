@@ -1,0 +1,5 @@
+table Weapon {}
+table Monster {
+  Weapon:Weapon;
+}
+root_type Monster;

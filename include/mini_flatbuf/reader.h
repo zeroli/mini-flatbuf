@@ -66,7 +66,8 @@ class Table {
     if (!pos) return std::nullopt;
     const auto length = reader_.scalar<uoffset_t>(*pos);
     const auto begin = *pos + sizeof(uoffset_t);
-    reader_.require(begin, static_cast<std::size_t>(length) + 1);
+    reader_.require(begin, static_cast<std::size_t>(length));
+    reader_.require(begin + length, 1);
     if (reader_.data_[begin + length] != 0) throw std::runtime_error("unterminated string");
     return std::string_view(reinterpret_cast<const char*>(reader_.data_ + begin), length);
   }

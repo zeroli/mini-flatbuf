@@ -76,7 +76,7 @@ class Parser {
           fail("only scalar vectors are supported");
         if (!scalar_types.count(field.type) && field.type != "string" && !names.count(field.type))
           fail("unknown field type: " + field.type);
-        if (field.name == table.name || field.name == "create" ||
+        if (names.count(field.name) || field.name == "create" ||
             field.name == "table_" || field.name == "builder")
           fail("field name conflicts with generated class");
       }

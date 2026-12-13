@@ -50,4 +50,19 @@ int main() {
   const auto table_pos = read_scalar<uoffset_t>(corrupt.data());
   write_scalar<soffset_t>(corrupt.data() + table_pos, 0x7fffffff);
   fails([&] { Reader(corrupt.data(), corrupt.size()).root(); });
+
+  corrupt = bytes;
+  const auto vtable_pos = table_pos - read_scalar<soffset_t>(corrupt.data() + table_pos);
+  const auto string_field = table_pos + read_scalar<voffset_t>(corrupt.data() + vtable_pos + 6);
+  const auto string_pos = string_field + read_scalar<uoffset_t>(corrupt.data() + string_field);
+  corrupt[string_pos + 4 + 3] = 1;
+  fails([&] { Reader(corrupt.data(), corrupt.size()).root().string(1); });
+  write_scalar<uoffset_t>(corrupt.data() + string_pos, 0xffffffffu);
+  fails([&] { Reader(corrupt.data(), corrupt.size()).root().string(1); });
+
+  corrupt = bytes;
+  const auto vector_field = table_pos + read_scalar<voffset_t>(corrupt.data() + vtable_pos + 8);
+  const auto vector_pos = vector_field + read_scalar<uoffset_t>(corrupt.data() + vector_field);
+  write_scalar<uoffset_t>(corrupt.data() + vector_pos, 0xffffffffu);
+  fails([&] { Reader(corrupt.data(), corrupt.size()).root().vector<std::int16_t>(2); });
 }

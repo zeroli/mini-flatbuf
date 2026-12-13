@@ -33,6 +33,10 @@ if(BUILD_TESTING)
            "${CMAKE_CURRENT_SOURCE_DIR}/tests/invalid.fbs"
            "${CMAKE_CURRENT_BINARY_DIR}/invalid_generated.h")
   set_tests_properties(invalid_schema PROPERTIES WILL_FAIL TRUE)
+  add_test(NAME conflicting_schema COMMAND mini_flatc
+           "${CMAKE_CURRENT_SOURCE_DIR}/tests/conflicting.fbs"
+           "${CMAKE_CURRENT_BINARY_DIR}/conflicting_generated.h")
+  set_tests_properties(conflicting_schema PROPERTIES WILL_FAIL TRUE)
 
   set(MINI_FLATBUF_REFERENCE_FLATC "" CACHE FILEPATH "Official flatc executable for interoperability tests")
   set(MINI_FLATBUF_REFERENCE_INCLUDE "" CACHE PATH "Official FlatBuffers include directory")
@@ -54,4 +58,16 @@ if(BUILD_TESTING)
     target_link_libraries(test_interop PRIVATE mini_flatbuf)
     add_test(NAME interop COMMAND test_interop)
   endif()
+
+  set(test_targets test_wire test_builder test_reader test_generated)
+  if(TARGET test_interop)
+    list(APPEND test_targets test_interop)
+  endif()
+  foreach(test_target IN LISTS test_targets)
+    if(MSVC)
+      target_compile_options(${test_target} PRIVATE /UNDEBUG)
+    else()
+      target_compile_options(${test_target} PRIVATE -UNDEBUG)
+    endif()
+  endforeach()
 endif()
